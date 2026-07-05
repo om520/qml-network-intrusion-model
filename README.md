@@ -1,94 +1,203 @@
 # Quantum Machine Learning for Network Intrusion Detection (QML-NISD)
 
-This repository contains a Quantum Machine Learning implementation for binary network intrusion detection using Qiskit. The project demonstrates GPU-accelerated quantum machine learning models trained on the NSL-KDD dataset.
+> A comprehensive study comparing **Quantum Machine Learning** and **Classical Machine Learning** approaches for binary network intrusion detection using the NSL-KDD dataset.
 
-## Project Overview
+---
 
-This work explores the application of quantum machine learning techniques to the cybersecurity domain, specifically for network intrusion detection. The models are trained on PCA-reduced features from the NSL-KDD dataset and use GPU acceleration (NVIDIA Tesla T4) via Qiskit-Aer for improved performance.
+## 📌 Project Overview
 
-## Models Implemented
+This repository explores the application of both **quantum** and **classical** machine learning techniques to the cybersecurity domain — specifically for network intrusion detection (binary classification: Intrusion vs. Normal traffic).
 
-1. **Quantum Support Vector Machine (Q-SVM)** - Quantum kernel-based SVM classifier
-2. **Variational Quantum Classifier (VQC)** - Parameterized quantum circuit with classical optimizer
-3. **Quantum Neural Network Classifiers** - Sampler QNN and Estimator QNN variants
-4. **Q-Logistic Regression** - Quantum-enhanced logistic regression
-5. **Q-Graph Neural Network (Q-GNN)** - Graph-structured quantum circuit
-6. **Classical Baseline (Random Forest)** - For performance comparison
+The project is split into two main components:
 
-## Features
+| Component | Description |
+|---|---|
+| 🔬 **Quantum Models** | GPU-accelerated QML models using Qiskit on NSL-KDD (PCA-reduced) |
+| 📊 **Classical Baselines** | Classical ML, Boosting/Ensemble, and Deep Learning models for benchmarking |
 
-- GPU-accelerated quantum simulation using Qiskit-Aer with cuStateVec
-- Binary classification of network intrusions vs normal traffic
-- Comprehensive model evaluation and comparison
-- Optimized for reducing barren plateau problems with SPSA and ADAM optimizers
-- Feature engineering using PCA for dimensionality reduction
+This unified repository allows a direct apples-to-apples comparison between state-of-the-art quantum approaches and the best classical methods on the same dataset.
 
-## Dataset
+---
 
-- **Dataset**: NSL-KDD (Network Intrusion Detection)
-- **Features**: 4 principal components (PC1-PC4) from PCA transformation
-- **Train/Test Split**: 8000 train, 2000 test samples (balanced)
-- **Classes**: Binary (Intrusion: 1, Normal: 0)
+## 📁 Repository Structure
 
-## Dependencies
-
-- Python 3.12+
-- Qiskit 1.0.2
-- Qiskit-Aer-GPU 0.14.1
-- Qiskit-Machine-Learning 0.7.2
-- NumPy 1.26.4
-- Scikit-learn
-- Pandas
-
-## Installation
-
-```bash
-pip install numpy==1.26.4 qiskit==1.0.2 qiskit-aer-gpu==0.14.1 qiskit-machine-learning==0.7.2 qiskit-algorithms==0.3.0
+```
+qml-network-intrusion-model/
+│
+├── qml-in-nisd.ipynb                        # Main QML notebook (Q-SVM, VQC, QNN, etc.)
+│
+├── classical_baselines/
+│   ├── notebook1_classical_ml.ipynb         # Logistic Regression, Naive Bayes, kNN, Decision Tree, SVM
+│   ├── notebook2_boosting_ensemble.ipynb    # Random Forest, Extra Trees, GBM, AdaBoost, XGBoost
+│   ├── notebook3_deep_learning.ipynb        # MLP, DNN, CNN, RNN
+│   ├── results_classical_ml.csv             # Detailed metrics — classical models
+│   ├── results_boosting_ensemble.csv        # Detailed metrics — ensemble models
+│   ├── results_deep_learning.csv            # Detailed metrics — deep learning models
+│   └── catboost_info/                       # CatBoost training artifacts
+│
+├── SETUP_INSTRUCTIONS.md
+└── README.md
 ```
 
-## Usage
+---
 
-The main notebook (`qml-in-nisd.ipynb`) contains:
-1. Data preparation and preprocessing
-2. Quantum circuit design and feature mapping
-3. Model training and evaluation
-4. Performance comparison across all 8 models
+## 🔬 Quantum Models (`qml-in-nisd.ipynb`)
 
-Run the notebook in Google Colab (recommended for GPU access) or locally with GPU support.
+Trained on **4 PCA-reduced features** from NSL-KDD (8000 train / 2000 test samples), with GPU acceleration via Qiskit-Aer + cuStateVec.
 
-## Results
+| # | Model | Description |
+|---|---|---|
+| 1 | **Quantum SVM (Q-SVM)** | Quantum kernel-based SVM classifier |
+| 2 | **Variational Quantum Classifier (VQC)** | Parameterized quantum circuit with classical optimizer |
+| 3 | **Sampler QNN** | Quantum Neural Network using Sampler primitive |
+| 4 | **Estimator QNN** | Quantum Neural Network using Estimator primitive |
+| 5 | **Q-Logistic Regression** | Quantum-enhanced logistic regression |
+| 6 | **Q-Graph Neural Network (Q-GNN)** | Graph-structured quantum circuit |
+| 7 | **Classical Baseline (Random Forest)** | Single-tree Random Forest for QML comparison |
 
-The implementation compares quantum and classical machine learning approaches for network intrusion detection. Results show the effectiveness of GPU-accelerated quantum simulation for hybrid quantum-classical algorithms.
+**Key QML Features:**
+- GPU-accelerated simulation via `qiskit-aer-gpu` + `cuStateVec`
+- SPSA and ADAM optimizers to mitigate barren plateaus
+- ZZFeatureMap and RealAmplitudes ansatz circuits
 
-## Author
+---
 
-[OM Mishra] - Electronics and Communication Engineering, IIIT Dharwad
+## 📊 Classical Baselines (`classical_baselines/`)
 
-## License
+Trained on the full NSL-KDD dataset with train sizes up to 500K samples. Three notebooks cover the full spectrum of classical approaches:
+
+### Notebook 1 — Classical ML Models
+
+| Model | Train Size | Accuracy | F1 Score | Latency |
+|---|---|---|---|---|
+| Logistic Regression | 200K | 99.48% | 99.73% | ~0.018 µs |
+| Gaussian Naive Bayes | 200K | 83.85% | 90.96% | ~0.28 ms |
+| Multinomial Naive Bayes | 200K | 98.48% | 99.22% | ~0.032 µs |
+| kNN (k=5) | 100K | 99.69% | 99.84% | ~0.82 ms |
+| Decision Tree | 200K | 99.86% | 99.93% | ~0.07 µs |
+| SVM (LinearSVC) | 200K | 99.49% | ~99.7% | — |
+
+### Notebook 2 — Boosting & Ensemble Models
+
+| Model | Train Size | Accuracy | F1 Score | Throughput |
+|---|---|---|---|---|
+| Random Forest | 500K | 99.91% | 99.95% | ~2.76M pred/s |
+| Extra Trees | 500K | 99.90% | 99.95% | ~2.37M pred/s |
+| GBM (sklearn) | 200K | 99.87% | 99.94% | ~2.73M pred/s |
+| AdaBoost | 200K | 99.85% | 99.92% | ~262K pred/s |
+| XGBoost | 500K | 99.89% | 99.94% | ~7.9M pred/s |
+
+### Notebook 3 — Deep Learning Models
+
+| Model | Train Size | Device | Accuracy | F1 Score |
+|---|---|---|---|---|
+| MLP (sklearn) | 200K | CPU | 99.73% | 99.86% |
+| DNN | 500K | GPU (mps) | 99.71% | 99.85% |
+| CNN (1-D conv) | 500K | GPU (mps) | 99.44% | 99.71% |
+| RNN | 500K | GPU (mps) | 99.70% | 99.85% |
+
+---
+
+## 🆚 Quantum vs Classical — Comparison
+
+| Category | Best Model | Best Accuracy | Notes |
+|---|---|---|---|
+| **Quantum** | Q-SVM / VQC | See notebook | PCA-4 features, 8K samples, GPU-simulated |
+| **Classical ML** | Decision Tree | **99.86%** | 200K samples, microsecond latency |
+| **Ensemble** | Random Forest | **99.91%** | 500K samples, 2.76M pred/s |
+| **Deep Learning** | MLP | **99.73%** | 200K samples |
+
+> **Note:** Quantum models operate under fundamentally different constraints (qubit limits, simulation overhead) — they are evaluated for their quantum advantage potential, not raw accuracy alone.
+
+---
+
+## 📂 Dataset
+
+- **Dataset**: NSL-KDD (Network Intrusion Detection)
+- **QML models**: 4 principal components (PC1–PC4), 8K train / 2K test samples
+- **Classical models**: Full feature set, up to 500K training samples
+- **Classes**: Binary — Intrusion (1) vs. Normal (0)
+- **Source**: [Kaggle — NSL-KDD Final Dataset](https://www.kaggle.com/datasets/ommishra11/final-dataset)
+
+---
+
+## ⚙️ Dependencies
+
+### Quantum Models
+```bash
+pip install numpy==1.26.4 qiskit==1.0.2 qiskit-aer-gpu==0.14.1 \
+            qiskit-machine-learning==0.7.2 qiskit-algorithms==0.3.0
+```
+
+### Classical Baselines
+```bash
+pip install scikit-learn pandas numpy xgboost catboost torch tensorflow
+```
+
+**Python 3.10+** recommended for all notebooks.
+
+---
+
+## 🚀 Usage
+
+### Quantum Models
+Open `qml-in-nisd.ipynb` in **Google Colab** (recommended — requires GPU for Qiskit-Aer-GPU) or locally with CUDA GPU support.
+
+### Classical Baselines
+The three notebooks in `classical_baselines/` can be run on any machine (GPU optional for deep learning):
+
+```
+classical_baselines/notebook1_classical_ml.ipynb      # No GPU needed
+classical_baselines/notebook2_boosting_ensemble.ipynb # No GPU needed
+classical_baselines/notebook3_deep_learning.ipynb     # GPU recommended
+```
+
+---
+
+## 👤 Author
+
+**OM Mishra**  
+Electronics and Communication Engineering, IIIT Dharwad
+
+Classical baselines contributed from: [sasukeurahara/QML-Intrusion-Detection](https://github.com/sasukeurahara/QML-Intrusion-Detection)
+
+---
+
+## 📄 License
 
 This project is open source and available for research and educational purposes.
 
-## Related Work
+---
 
-This project builds upon quantum machine learning research in:
+## 📚 Related Work
+
 - Quantum kernel methods for classification
-- Variational quantum algorithms
+- Variational quantum algorithms (VQAs)
 - Hybrid quantum-classical neural networks
-- GPU acceleration of quantum simulators
+- GPU acceleration of quantum circuit simulators
+- Ensemble methods for cybersecurity applications
 
-## Citation
+---
+
+## 📝 Citation
 
 If you use this work, please cite:
-```
+```bibtex
 @misc{mishra2026qml_nisd,
   title={Quantum Machine Learning for Network Intrusion Detection},
   author={Mishra, OM},
-  year={2026}
+  year={2026},
+  url={https://github.com/om520/qml-network-intrusion-model}
 }
 ```
 
-## References
+---
 
-- Qiskit Documentation: https://qiskit.org/
-- NSL-KDD Dataset: https://www.kaggle.com/datasets/ommishra11/final-dataset
-- Quantum Machine Learning: https://qml.baidu.com/
+## 🔗 References
+
+- [Qiskit Documentation](https://qiskit.org/)
+- [NSL-KDD Dataset on Kaggle](https://www.kaggle.com/datasets/ommishra11/final-dataset)
+- [Quantum Machine Learning — Baidu](https://qml.baidu.com/)
+- [Scikit-learn](https://scikit-learn.org/)
+- [XGBoost](https://xgboost.readthedocs.io/)
+- [Classical Baselines Source](https://github.com/sasukeurahara/QML-Intrusion-Detection)
